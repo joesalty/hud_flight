@@ -1,115 +1,149 @@
-# HUD Flight (`hud_flight.lua`)
+<div align="center">
 
-A FlyWithLua top-of-screen HUD bar for X-Plane that displays flight plan progress, estimated departure/arrival times, and live flight telemetry, complete with an in-sim RGBA color editor and persistent settings.
+# ✈️ HUD Flight (`hud_flight.lua`)
 
----
+**A sleek, modern, top-of-screen telemetry & flight progress HUD bar for X-Plane powered by FlyWithLua.**
 
-## Features
-
-* **Flight & Route Overview:**
-  * Displays the active **Flight Number** (`toliss_airbus/init/flight_no`).
-  * Shows **Origin** (`sbh/origin`) with estimated off-block/departure time (`OUT <HH:MM>` from `sbh/est_out`) and **Destination** (`sbh/destination`).
-  * Renders a **flight progress bar** with a plane position marker spanning from the origin to the destination, calculated from remaining distance (`AirbusFBW/DistToDest`) relative to the initial detected trip distance.
-  * Displays remaining **distance** (`NM`) and estimated arrival time (`ETA <HH:MM> Z` from `sbh/est_in`) aligned beneath the destination.
-* **Live Flight Telemetry:**
-  * **ETE:** Estimated time enroute (`sbh/est_time_enroute`), formatted as `HH:MM`.
-  * **ALT:** Indicated pilot altitude (`sim/cockpit2/gauges/indicators/altitude_ft_pilot`) in `ft` with thousands separators.
-  * **GS:** Groundspeed (`sim/flightmodel/position/groundspeed`) converted from m/s to `kt`.
-  * **V/S:** Vertical speed (`sim/flightmodel/position/vh_ind_fpm`) as a signed integer in `fpm`.
-* **Customizable Colors & Persistence:**
-  * Includes an ImGui **HUD Flight Colors** configuration window with RGBA sliders for box fill, box border, flight number, main values, labels/units, and progress bar color.
-  * Automatically saves changes to `hud_flight.cfg` and provides **Save Config** and **Reset Defaults** buttons.
-* **Resilient DataRef Handling:**
-  * Lazily scans and caches DataRefs every 60 frames and falls back gracefully (`---`, `--:--`, `N/A`, `ERR`) when an aircraft or SimBrief helper plugin is not loaded.
+[![X-Plane](https://img.shields.io/badge/X--Plane-11%20%7C%2012-0078D7?style=for-the-badge&logo=airplane&logoColor=white)](https://www.x-plane.com/)
+[![FlyWithLua](https://img.shields.io/badge/FlyWithLua-NG%20%2F%20NG%2B-30EBCC?style=for-the-badge&logo=lua&logoColor=black)](https://forums.x-plane.org/)
+[![Aircraft](https://img.shields.io/badge/Aircraft-ToLiss%20Airbus%20%26%20SimBrief-1E293B?style=for-the-badge)](https://toliss.com/)
+[![License](https://img.shields.io/badge/License-GPLv3-success?style=for-the-badge)](#)
 
 ---
 
-## Requirements
+*Real-time route tracking, live progress bar with aircraft marker, UTC departure/arrival times, essential flight telemetry, and an in-sim RGBA theme customizer.*
 
-* **X-Plane 11 or X-Plane 12**
-* **FlyWithLua NG / NG+**
-* **Aircraft / Plugin DataRefs:**
-  * Built for ToLiss Airbus aircraft (`toliss_airbus/*`, `AirbusFBW/*`) paired with SimBrief DataRefs (`sbh/*`, e.g., SimBrief Helper / SimBrief Connector).
-  * Standard X-Plane telemetry (`ALT`, `GS`, `V/S`) works with any aircraft.
+</div>
+
+## ✨ Overview
+
+**HUD Flight** renders a clean, rounded, semi-transparent status bar at the top center of your X-Plane screen—giving you at-a-glance situational awareness during cruise, climb, and descent without cluttering your cockpit view.
+
+```text
+╭──────────┬──────────────────────────────────────────────────┬─────────┬───────────┬─────────┬──────────╮
+│  FLIGHT  │ KLAX ━━━━━━━━━━✈─────────────────────────── KJFK │   ETE   │    ALT    │   GS    │   V/S    │
+│  AAL123  │ OUT 14:20                    1,240 NM | ETA 19:45 Z │  05:25  │ 35,000 ft │ 482 kt  │   +0 fpm │
+╰──────────┴──────────────────────────────────────────────────┴─────────┴───────────┴─────────┴──────────╯
+```
 
 ---
 
-## Installation
+## 🚀 Key Features
 
-1. Download or clone this repository.
-2. Copy `hud_flight.lua` into your X-Plane FlyWithLua `Scripts` directory:
+* **🛫 Flight & Route Progress Bar**
+  * Displays active **Flight Number** (`toliss_airbus/init/flight_no`).
+  * Shows **Origin** (`sbh/origin`) with scheduled/estimated off-block UTC time (`OUT HH:MM`) and **Destination** (`sbh/destination`).
+  * Dynamic **route progress track** with a custom aircraft icon that smoothly advances from origin to destination as remaining distance decreases.
+  * Displays remaining **Distance to Destination** (`NM`) and **Estimated Time of Arrival** (`ETA HH:MM Z`) right-aligned beneath the destination.
+* **📊 Live Flight Telemetry**
+  * **ETE:** Estimated time enroute (`HH:MM`).
+  * **ALT:** Indicated pilot altitude (`ft`) formatted with thousands separators.
+  * **GS:** Groundspeed (`kt`) automatically converted from `m/s`.
+  * **V/S:** Vertical speed (`fpm`) with explicit `+` / `-` sign indicators.
+* **🎨 In-Sim RGBA Color Customizer & Persistence**
+  * Built-in **ImGui Color Settings** floating window with real-time RGBA sliders for every visual element.
+  * Auto-saves preferences to `hud_flight.cfg` in your `Scripts` folder, complete with one-click **Save Config** and **Reset Defaults** actions.
+* **🛡️ Crash-Safe & Resilient**
+  * Lazily scans and caches DataRefs every 60 frames and falls back gracefully (`---`, `--:--`, `N/A`, `ERR`) when DataRefs are uninitialized or an unsupported aircraft is loaded.
+
+---
+
+## 📋 Requirements
+
+| Requirement | Details |
+| :--- | :--- |
+| **Simulator** | X-Plane 11 or X-Plane 12 |
+| **Plugin** | [FlyWithLua NG / NG+](https://forums.x-plane.org/) |
+| **DataRef Sources** | **ToLiss Airbus** (`toliss_airbus/*`, `AirbusFBW/*`) + **SimBrief Helper / Connector** (`sbh/*`)<br>*(Note: `ALT`, `GS`, and `V/S` use standard X-Plane DataRefs and work in all aircraft)* |
+
+---
+
+## 📦 Installation
+
+1. **Download** `hud_flight.lua` from this repository.
+2. **Place** the file inside your FlyWithLua `Scripts` directory:
    ```text
    <X-Plane>/Resources/plugins/FlyWithLua/Scripts/hud_flight.lua
    ```
-3. Start X-Plane (or select **Plugins -> FlyWithLua -> Reload all Lua script files** in-sim).
-4. On first launch, `hud_flight.cfg` is automatically created in the same `Scripts` folder with default colors.
+3. **Reload Scripts** in X-Plane via **Plugins ➔ FlyWithLua ➔ Reload all Lua script files** (or restart X-Plane).
+4. On first run, `hud_flight.cfg` will automatically be generated in the same `Scripts` folder with default colors.
+
+> [!TIP]
+> You can bind the HUD toggle command to a spare joystick button or keyboard key so you can hide the bar during screenshots or external views with a single press!
 
 ---
 
-## File List
+## 🗂️ Repository & File Structure
 
-| File | Location | Description |
+| File | Install Path | Purpose |
 | :--- | :--- | :--- |
-| `hud_flight.lua` | `Resources/plugins/FlyWithLua/Scripts/` | Main FlyWithLua script containing HUD rendering, DataRef readers, progress tracking, commands/macros, and the ImGui color editor. |
-| `hud_flight.cfg` | `Resources/plugins/FlyWithLua/Scripts/` | Auto-generated plain-text configuration file storing normalized (`0.0000`–`1.0000`) RGBA color values across 6 UI elements. |
-| `README.md` | Repository root | Documentation, installation instructions, and command/DataRef reference. |
+| `hud_flight.lua` | `Resources/plugins/FlyWithLua/Scripts/` | Core script: HUD renderer, DataRef polling, progress math, commands/macros, and ImGui color editor. |
+| `hud_flight.cfg` | `Resources/plugins/FlyWithLua/Scripts/` | Auto-generated plain-text config storing normalized (`0.0000`–`1.0000`) RGBA color values. |
+| `README.md` | *Repository Root* | Project overview, setup guide, and technical reference. |
 
 ---
 
-## Commands & Macros Reference
+## 🎮 Commands & Macros
 
 ### X-Plane Custom Commands
-Bind these to any joystick button or keyboard shortcut under **Settings -> Keyboard / Joystick -> `custom/hud_flight`**:
+Assign these in **Settings ➔ Keyboard / Joystick** under `custom/hud_flight`:
 
 | Command | Description |
 | :--- | :--- |
 | `custom/hud_flight/toggle` | Show or hide the HUD flight bar (`HUD_FLIGHT_VISIBLE`). |
-| `custom/hud_flight/config` | Open the **HUD Flight Colors** ImGui settings window. |
+| `custom/hud_flight/config` | Open the floating **HUD Flight Colors** ImGui settings window. |
 
 ### FlyWithLua Macros
-Accessible in-sim from the top menu bar under **Plugins -> FlyWithLua -> FlyWithLua Macros**:
+Available anytime from the top menu under **Plugins ➔ FlyWithLua ➔ FlyWithLua Macros**:
 
-| Macro Name | Action |
-| :--- | :--- |
-| **Toggle HUD Flight Info** | Toggles the HUD bar on or off. |
-| **HUD Flight Color Settings** | Opens the floating RGBA color customization window. |
+* **Toggle HUD Flight Info** — Toggles HUD visibility on/off.
+* **HUD Flight Color Settings** — Opens the live RGBA color customizer.
 
 ---
 
-## DataRefs Used
+<details>
+<summary><strong>🔌 Technical Reference: DataRefs & Configuration Keys</strong></summary>
 
-| HUD Field | DataRef | Notes |
+### DataRefs Monitored
+
+| HUD Element | DataRef | Format / Conversion |
 | :--- | :--- | :--- |
-| **FLIGHT** | `toliss_airbus/init/flight_no` | Flight callsign/number string |
-| **Origin** | `sbh/origin` | Departure ICAO code |
-| **Destination** | `sbh/destination` | Arrival ICAO code |
-| **OUT Time** | `sbh/est_out` | Unix timestamp formatted as UTC `HH:MM` |
-| **ETA Time** | `sbh/est_in` | Unix timestamp formatted as UTC `HH:MM Z` |
-| **ETE** | `sbh/est_time_enroute` | Enroute duration formatted as `HH:MM` |
-| **Distance / Progress** | `AirbusFBW/DistToDest` | Remaining distance in `NM`; drives progress bar fill |
-| **ALT** | `sim/cockpit2/gauges/indicators/altitude_ft_pilot` | Pilot indicated altitude (`ft`) |
-| **GS** | `sim/flightmodel/position/groundspeed` | Groundspeed converted from `m/s` to `kt` |
-| **V/S** | `sim/flightmodel/position/vh_ind_fpm` | Vertical speed (`fpm`) |
+| **FLIGHT** | `toliss_airbus/init/flight_no` | Null-trimmed string |
+| **Origin** | `sbh/origin` | Departure ICAO string |
+| **Destination** | `sbh/destination` | Arrival ICAO string |
+| **OUT Time** | `sbh/est_out` | Unix timestamp ➔ UTC `HH:MM` |
+| **ETA Time** | `sbh/est_in` | Unix timestamp ➔ UTC `HH:MM Z` |
+| **ETE** | `sbh/est_time_enroute` | Duration ➔ `HH:MM` |
+| **Distance / Progress** | `AirbusFBW/DistToDest` | Remaining distance in `NM`; computes route completion `%` |
+| **ALT** | `sim/cockpit2/gauges/indicators/altitude_ft_pilot` | Rounded integer `ft` with commas |
+| **GS** | `sim/flightmodel/position/groundspeed` | Converted from `m/s` to `kt` (`× 1.943844`) |
+| **V/S** | `sim/flightmodel/position/vh_ind_fpm` | Signed integer `fpm` |
 
----
+### `hud_flight.cfg` Color Keys
 
-## Configuration (`hud_flight.cfg`)
+All RGBA values are normalized floats clamped between `0.0000` and `1.0000`:
 
-All values are clamped between `0.0000` and `1.0000`:
-
-| Element | Keys | Default RGBA |
+| UI Element | Config Keys | Default RGBA |
 | :--- | :--- | :--- |
 | **Box Fill** | `box_r`, `box_g`, `box_b`, `box_a` | `0.0600`, `0.0900`, `0.1600`, `0.9400` |
 | **Box Border** | `border_r`, `border_g`, `border_b`, `border_a` | `0.3000`, `0.9200`, `0.8000`, `0.4200` |
-| **Flight No.** | `flt_r`, `flt_g`, `flt_b`, `flt_a` | `0.3000`, `0.9200`, `0.8000`, `1.0000` |
+| **Flight Number** | `flt_r`, `flt_g`, `flt_b`, `flt_a` | `0.3000`, `0.9200`, `0.8000`, `1.0000` |
 | **Main Values** | `val_r`, `val_g`, `val_b`, `val_a` | `1.0000`, `1.0000`, `1.0000`, `1.0000` |
 | **Labels & Units** | `lbl_r`, `lbl_g`, `lbl_b`, `lbl_a` | `0.6500`, `0.7700`, `0.9000`, `0.9500` |
 | **Progress Bar** | `prog_r`, `prog_g`, `prog_b`, `prog_a` | `0.3000`, `0.9200`, `0.8000`, `0.9500` |
 
+</details>
+
 ---
 
-## Troubleshooting
+## 🛠️ Troubleshooting
 
-* **HUD is not visible:** Verify `hud_flight.lua` is inside `<X-Plane>/Resources/plugins/FlyWithLua/Scripts/`, reload Lua scripts via **Plugins -> FlyWithLua -> Reload all Lua script files**, and ensure the HUD is toggled on via **Toggle HUD Flight Info** or `custom/hud_flight/toggle`.
-* **Route/ETA/Distance shows `N/A` or `--:--`:** Confirm that `sbh/*` and `AirbusFBW/DistToDest` DataRefs exist for your active aircraft and SimBrief integration; the script safely displays fallback text instead of crashing.
-* **Colors do not persist:** Check that X-Plane has write permissions for the `FlyWithLua/Scripts` folder where `hud_flight.cfg` is written.
+* **HUD does not appear:** Ensure `hud_flight.lua` is placed directly inside `<X-Plane>/Resources/plugins/FlyWithLua/Scripts/` (not inside `Scripts (disabled)`), reload scripts, and check that **Toggle HUD Flight Info** is enabled.
+* **Route, ETA, or Distance shows `N/A` or `--:--`:** Verify that your ToLiss aircraft is loaded and your SimBrief connector plugin is populating the `sbh/*` DataRefs.
+* **Color changes reset after restart:** Make sure X-Plane has write permissions to the `FlyWithLua/Scripts/` directory so `hud_flight.cfg` can be saved.
+
+---
+
+<div align="center">
+  <sub>Built for X-Plane & FlyWithLua • Safe landings! 🛬</sub>
+</div>
